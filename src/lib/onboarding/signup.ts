@@ -84,8 +84,8 @@ export async function requestSignup(input: SignupInput, ip: string | null, now =
   } catch (e) {
     // The link never reached anyone: drop the sign-up so it does not count
     // against the limits, and say so plainly (not "Internal server error").
-    // Found on production on 28 Nov 2026: Resend refused the sentire.solutions
-    // sender (domain not verified).
+    // Found on production on 28 Nov 2026: the email provider then in use
+    // refused the sentire.solutions sender.
     console.error("[signup] the confirmation email could not be sent:", e);
     await prismaAdmin.tenantSignup.delete({ where: { id: pendingRow.id } }).catch(() => {});
     throw new SignupRefusal("We couldn't send the confirmation email just now. Please try again in a few minutes.", 503);

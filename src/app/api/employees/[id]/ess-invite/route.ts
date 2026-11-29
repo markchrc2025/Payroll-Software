@@ -8,7 +8,7 @@
  * Unit 0.15 Amendment 3 (Mark's ruling of 10 Nov): the link goes to the email
  * the record chooses for ESS links, the personal email at hiring, switchable
  * to the work email later (ess-access action set_link_email). Requires that
- * email on file and a configured email provider (RESEND_API_KEY).
+ * email on file and a configured email provider (POSTAL_API_KEY).
  *
  * Requires EMPLOYEES:UPDATE.
  */
@@ -104,7 +104,7 @@ export async function POST(
     console.error("[ess-invite] email failed:", e);
     return err(
       "Access was granted, but the invitation email couldn't be sent. " +
-        "Check the email provider configuration, then use Resend.",
+        "Check the email provider configuration, then send the invite again.",
       502,
     );
   }

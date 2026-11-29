@@ -59,16 +59,16 @@ describe("checkCriticalEnv", () => {
 });
 
 describe("checkEnvWarnings", () => {
-  it("warns (non-blocking) when RESEND_API_KEY is missing", () => {
-    delete process.env.RESEND_API_KEY;
+  it("warns (non-blocking) when POSTAL_API_KEY is missing", () => {
+    delete process.env.POSTAL_API_KEY;
     const warnings = checkEnvWarnings();
-    expect(warnings.some((w) => w.name === "RESEND_API_KEY")).toBe(true);
+    expect(warnings.some((w) => w.name === "POSTAL_API_KEY")).toBe(true);
     // A missing email key is NOT a critical problem (app still boots).
-    expect(checkCriticalEnv().some((p) => p.name === "RESEND_API_KEY")).toBe(false);
+    expect(checkCriticalEnv().some((p) => p.name === "POSTAL_API_KEY")).toBe(false);
   });
 
-  it("no warning when RESEND_API_KEY is set", () => {
-    process.env.RESEND_API_KEY = "re_test_key";
+  it("no warning when POSTAL_API_KEY is set", () => {
+    process.env.POSTAL_API_KEY = "postal_test_key";
     // ALERT_EMAIL_TO joined the warning set in unit 0.6; this test asserts
     // "nothing warns once everything is configured", so it has to be set too.
     process.env.ALERT_EMAIL_TO = "ops@example.test";
@@ -76,7 +76,7 @@ describe("checkEnvWarnings", () => {
   });
 
   it("warns (non-blocking) when no email-asset base is resolvable", () => {
-    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.POSTAL_API_KEY = "postal_test_key";
     delete process.env.EMAIL_ASSET_BASE_URL;
     delete process.env.R2_PUBLIC_URL;
     delete process.env.NEXT_PUBLIC_APP_URL;
@@ -86,7 +86,7 @@ describe("checkEnvWarnings", () => {
   });
 
   it("no asset warning when R2_PUBLIC_URL is set", () => {
-    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.POSTAL_API_KEY = "postal_test_key";
     delete process.env.EMAIL_ASSET_BASE_URL;
     delete process.env.NEXT_PUBLIC_APP_URL;
     process.env.R2_PUBLIC_URL = "https://r2.example.com";
@@ -94,7 +94,7 @@ describe("checkEnvWarnings", () => {
   });
 
   it("no asset warning when NEXT_PUBLIC_APP_URL is set (assets served from the app)", () => {
-    process.env.RESEND_API_KEY = "re_test_key";
+    process.env.POSTAL_API_KEY = "postal_test_key";
     delete process.env.EMAIL_ASSET_BASE_URL;
     delete process.env.R2_PUBLIC_URL;
     process.env.NEXT_PUBLIC_APP_URL = "https://payroll.example.com";

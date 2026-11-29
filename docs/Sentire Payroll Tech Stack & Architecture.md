@@ -21,7 +21,7 @@
 | Background Jobs | Inngest | Inngest Cloud |
 | Maps (Geofence UI) | Leaflet + OpenStreetMap | Self-hosted tiles |
 | GPS Geofencing Logic | Browser Geolocation API + Haversine | Client → Server |
-| Email Notifications | Resend | Resend |
+| Email Notifications | Postal (Sentire's own, postal.sentire.solutions) | Postal |
 | SMS Notifications | Semaphore PH | Semaphore |
 | PDF Generation | @react-pdf/renderer | Server-side |
 | Excel / CSV | SheetJS (xlsx) | Server-side |
@@ -63,7 +63,7 @@ Sentire Payroll is a **multi-tenant SaaS** built on a monolithic Next.js applica
          │  │(DB+Auth+RT) │ │  Redis   │ │  (Jobs)  │   │
          │  └─────────────┘ └──────────┘ └──────────┘   │
          │  ┌─────────────┐ ┌──────────┐ ┌──────────┐   │
-         │  │Cloudflare R2│ │  Resend  │ │Semaphore │   │
+         │  │Cloudflare R2│ │  Postal  │ │Semaphore │   │
          │  │  (Storage)  │ │  (Email) │ │  (SMS)   │   │
          │  └─────────────┘ └──────────┘ └──────────┘   │
          └────────────────────────────────────────────────┘
@@ -338,9 +338,9 @@ Realtime channels are scoped per `company_id` and `employee_id` to prevent cross
 
 ## 10. Notifications
 
-### Email — Resend
+### Email: Postal
 
-**Resend** handles all transactional emails:
+**Postal**, Sentire's own sending service (postal.sentire.solutions), handles all transactional emails through its HTTP API with this app's credential (`POSTAL_API_KEY`):
 - Welcome / account activation email (new tenant onboarding)
 - OT approval/rejection notification
 - DTR approval notification
@@ -518,7 +518,7 @@ npx inngest-cli@latest dev
 | Cloudflare R2 (Storage) | Pay-as-you-go | ~$5–15 |
 | Upstash Redis (Cache) | Pay-as-you-go | ~$0–5 |
 | Inngest (Background jobs) | Free → Starter | $0–25 |
-| Resend (Email) | Free → Pro | $0–20 |
+| Postal (Email) | Self-hosted on Sentire's mail server | $0 |
 | Semaphore PH (SMS) | Pay-per-SMS | ~$5–15 |
 | Sentry (Error tracking) | Developer (free) | $0 |
 | **Total estimate** | | **~$60–130/month** |

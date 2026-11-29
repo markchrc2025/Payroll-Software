@@ -77,11 +77,12 @@ export function checkCriticalEnv(): EnvProblem[] {
 export function checkEnvWarnings(): EnvProblem[] {
   const warnings: EnvProblem[] = [];
 
-  // RESEND_API_KEY — needed to send transactional email (ESS invites, payslip
-  // notifications, password resets). Optional: those features fail at send time.
-  if (!process.env.RESEND_API_KEY) {
+  // POSTAL_API_KEY — this app's Postal credential, needed to send transactional
+  // email (ESS invites, payslip notifications, password resets, sign-up).
+  // Optional: those features fail at send time.
+  if (!process.env.POSTAL_API_KEY) {
     warnings.push({
-      name: "RESEND_API_KEY",
+      name: "POSTAL_API_KEY",
       detail:
         "Not set — outbound email (ESS invites, payslip/reset notifications) will fail.",
     });
@@ -98,11 +99,11 @@ export function checkEnvWarnings(): EnvProblem[] {
         "Not set — failures of payroll.run and payslip.publish are logged but " +
         "nobody is notified. Set it to an inbox you actually read.",
     });
-  } else if (!process.env.RESEND_API_KEY) {
+  } else if (!process.env.POSTAL_API_KEY) {
     warnings.push({
       name: "ALERT_EMAIL_TO",
       detail:
-        "Set, but RESEND_API_KEY is missing — alert emails cannot be delivered.",
+        "Set, but POSTAL_API_KEY is missing — alert emails cannot be delivered.",
     });
   }
 

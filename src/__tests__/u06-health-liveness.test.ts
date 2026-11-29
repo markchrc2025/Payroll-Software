@@ -49,7 +49,7 @@ describe("unit 0.6 — /api/health liveness (T3)", () => {
 
   it("T3c: the new alerts field is present and never throws the route", async () => {
     process.env.ALERT_EMAIL_TO = "ops@example.test";
-    process.env.RESEND_API_KEY = "re_test";
+    process.env.POSTAL_API_KEY = "postal_test";
     const res = await GET();
     expect(res.status).toBe(200);
     const body = await res.json();
