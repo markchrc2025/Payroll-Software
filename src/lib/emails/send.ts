@@ -1,6 +1,6 @@
 /**
  * Send functions — one per template. Each renders the template, then dispatches
- * through Resend with the surface's support address as Reply-To so a recipient's
+ * through Postal with the surface's support address as Reply-To so a recipient's
  * reply lands with the right team (billing@sentire.solutions for BILLING,
  * central-support@sentire.com for CENTRAL, support@sentire.com otherwise).
  */

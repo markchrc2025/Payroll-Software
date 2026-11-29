@@ -522,7 +522,7 @@ export default function TenantDetailClient({
       {tab === "notifications" && (
         <div className="flex flex-col gap-3.5">
           <div className="grid grid-cols-2 gap-3.5">
-            <Card title="Email notifications (Resend)" icon={Mail}>
+            <Card title="Email notifications (Postal)" icon={Mail}>
               {EMAIL_NOTIFS.map(([key, label, sub, def]) => <SettingRow key={key} label={label} sub={sub} ctrl={<Toggle on={flag(key, def)} disabled={saving} onClick={() => toggleFlag(key, def)} />} />)}
             </Card>
             <div className="flex flex-col gap-3.5">
@@ -534,7 +534,7 @@ export default function TenantDetailClient({
               </Card>
             </div>
           </div>
-          <p className="text-[11px] px-3 py-2 rounded-md" style={{ color: SUB, background: "#F9FAFB", border: "1px solid " + BORDER }}>Notification preferences persist to the tenant featureFlags. Channel delivery (Resend / Semaphore) is wired separately.</p>
+          <p className="text-[11px] px-3 py-2 rounded-md" style={{ color: SUB, background: "#F9FAFB", border: "1px solid " + BORDER }}>Notification preferences persist to the tenant featureFlags. Channel delivery (Postal / Semaphore) is wired separately.</p>
         </div>
       )}
 

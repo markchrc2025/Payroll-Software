@@ -9,7 +9,7 @@
  *   layout.ts                            — the shared shell (header + footer + legal)
  *   blocks.ts                            — reusable content blocks
  *   templates.ts                         — the 11 render* fns → { subject, html }
- *   send.ts                              — the 11 send* fns (render + Resend dispatch)
+ *   send.ts                              — the 11 send* fns (render + Postal dispatch)
  *
  * NOTE: the older pre-redesign templates still live in src/lib/email.ts
  * (sendPasswordResetEmail, sendWelcomeEmail, sendPayslipReadyEmail, …). The

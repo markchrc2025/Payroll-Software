@@ -33,7 +33,7 @@ const mail = (k: string) => `pay74-${k}-${sfx}@example.test`;
 const sent = vi.hoisted(() => ({ failNext: false, verify: [] as { to: string; v: { verifyUrl: string } }[], ready: [] as { to: string; v: { companyCode: string } }[] }));
 vi.mock("@/lib/emails", () => ({
   sendSignupVerify: vi.fn(async (to: string, v: { verifyUrl: string }) => {
-    if (sent.failNext) { sent.failNext = false; throw new Error("Resend rejected: the sentire.solutions domain is not verified"); }
+    if (sent.failNext) { sent.failNext = false; throw new Error("Postal rejected: the sending domain is not verified"); }
     sent.verify.push({ to, v });
   }),
   sendSignupReady: vi.fn(async (to: string, v: { companyCode: string }) => { sent.ready.push({ to, v }); }),

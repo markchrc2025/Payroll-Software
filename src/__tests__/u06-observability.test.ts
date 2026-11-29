@@ -146,7 +146,7 @@ describe("unit 0.6 — capture is best-effort (T2)", () => {
     const sink: AlertSink = {
       log: vi.fn(),
       sendAlert: vi.fn(async () => {
-        throw new Error("resend is down");
+        throw new Error("the mail service is down");
       }),
     };
 
@@ -161,7 +161,7 @@ describe("unit 0.6 — capture is best-effort (T2)", () => {
       sink,
     );
 
-    // The ORIGINAL error must surface — not "resend is down".
+    // The ORIGINAL error must surface — not "the mail service is down".
     await expect(wrapped()).rejects.toThrow("original failure");
     expect(ran).toBe(true);
   });
@@ -202,19 +202,19 @@ describe("unit 0.6 — alert configuration", () => {
 
   it("reports alerts as unconfigured when ALERT_EMAIL_TO is missing", () => {
     delete process.env.ALERT_EMAIL_TO;
-    process.env.RESEND_API_KEY = "re_test";
+    process.env.POSTAL_API_KEY = "postal_test";
     expect(alertsConfigured()).toBe(false);
   });
 
-  it("reports alerts as unconfigured when RESEND_API_KEY is missing", () => {
+  it("reports alerts as unconfigured when POSTAL_API_KEY is missing", () => {
     process.env.ALERT_EMAIL_TO = "ops@example.test";
-    delete process.env.RESEND_API_KEY;
+    delete process.env.POSTAL_API_KEY;
     expect(alertsConfigured()).toBe(false);
   });
 
   it("reports alerts as configured when both are present", () => {
     process.env.ALERT_EMAIL_TO = "ops@example.test";
-    process.env.RESEND_API_KEY = "re_test";
+    process.env.POSTAL_API_KEY = "postal_test";
     expect(alertsConfigured()).toBe(true);
   });
 });
