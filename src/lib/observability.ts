@@ -40,7 +40,7 @@ export function __resetAlertThrottle(): void {
 }
 
 export function alertsConfigured(): boolean {
-  return Boolean(process.env.ALERT_EMAIL_TO && process.env.RESEND_API_KEY);
+  return Boolean(process.env.ALERT_EMAIL_TO && process.env.POSTAL_API_KEY);
 }
 
 function errorSummary(err: unknown): { message: string; stack: string } {

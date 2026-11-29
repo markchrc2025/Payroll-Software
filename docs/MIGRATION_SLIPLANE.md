@@ -120,7 +120,7 @@ Keys are preserved (`tenants/{tenantId}/...`), so nothing in the DB needs rewrit
    | `DIRECT_DATABASE_URL` | Sliplane Postgres — owner role |
    | `ENCRYPTION_KEY` | **same** 32-byte base64 as today (must match, or encrypted fields won't decrypt) |
    | `NEXT_PUBLIC_APP_URL` | `https://payroll.sentire.solutions` |
-   | `RESEND_API_KEY` | same |
+   | `POSTAL_API_KEY` | same |
    | `S3_ENDPOINT` | Sliplane object-storage S3 endpoint |
    | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | Sliplane storage keys |
    | `S3_BUCKET` | Sliplane bucket name |

@@ -89,7 +89,7 @@ that matter most here:
 | `AUTH_SECRET=…` | **miss** | caught (`sentire-named-app-secret`) |
 | `GPG_PASSPHRASE=…` (backup encryption) | **miss** | caught (`sentire-named-app-secret`) |
 | `ENCRYPTION_KEY=…` | caught | caught |
-| `RESEND_API_KEY=re_…` | caught | caught |
+| `POSTAL_API_KEY=…` | not yet checked | not yet checked |
 | R2 / AWS secret access key | caught | caught |
 | GitHub PAT, Stripe, Slack, private keys, … | caught | caught |
 

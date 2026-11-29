@@ -1,59 +1,27 @@
 /**
  * src/lib/email.ts
  *
- * Thin wrapper around the Resend SDK.
- * All transactional emails are sent through this module.
+ * The older email templates. Every email goes out through Postal
+ * (src/lib/emails/transport.ts).
  *
  * Usage:
  *   import { sendPasswordResetEmail } from "@/lib/email";
  *   await sendPasswordResetEmail({ to: "user@company.com", resetUrl: "https://..." });
  */
 
-import { Resend } from "resend";
+import { sendEmail } from "@/lib/emails/transport";
 
-const FROM = process.env.EMAIL_FROM ?? "Sentire Payroll <no-reply@sentire.app>";
+const FROM = "Sentire Payroll <no-reply@sentire.solutions>"; // EMAIL_FROM wins (transport.ts)
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 const APP_NAME = "Sentire Payroll";
-
-/**
- * Lazy Resend factory — avoids throwing at module-init time when
- * RESEND_API_KEY is not set (e.g. during `next build` on Render before
- * env vars are wired up). The error surfaces only when an email is
- * actually attempted.
- */
-function getResend(): Resend {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    throw new Error("[email] RESEND_API_KEY is not set — cannot send email.");
-  }
-  return new Resend(key);
-}
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
-/**
- * Send through Resend and SURFACE failures.
- *
- * The Resend SDK does NOT reject/throw on API errors (unverified from-domain,
- * invalid_from_address, missing/restricted API key, rate limits, …). It
- * resolves with the failure tucked into the `error` field. Checking it here
- * turns a rejected send into a real exception instead of a silent no-op, so
- * callers (and the UI) learn the truth instead of seeing a false "sent".
- */
+/** Send through Postal; a refused send throws, so callers never see a false "sent". */
 async function dispatch(opts: { to: string; subject: string; html: string }): Promise<void> {
-  const { error } = await getResend().emails.send({
-    from: FROM,
-    to: opts.to,
-    subject: opts.subject,
-    html: opts.html,
-  });
-  if (error) {
-    throw new Error(
-      `Resend rejected "${opts.subject}" to ${opts.to} [${error.name}]: ${error.message}`,
-    );
-  }
+  await sendEmail(opts, FROM);
 }
 
 function baseTemplate(body: string): string {

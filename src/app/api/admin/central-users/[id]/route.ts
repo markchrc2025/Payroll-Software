@@ -137,7 +137,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     // action, so there's no account-enumeration concern in being specific.)
     console.error("[central-users] password reset email failed:", e);
     return err(
-      "Reset link was generated but the email could not be sent. Check the email (Resend) configuration — most likely the sending domain isn't verified.",
+      "Reset link was generated but the email could not be sent. Check the email (Postal) configuration — most likely the sending domain isn't verified in Postal.",
       502,
     );
   }

@@ -52,7 +52,7 @@ One codebase serves four user-facing surfaces:
 | Actor | Role |
 |---|---|
 | **pg-boss job runner** | Executes async jobs & crons inside the Node app (see §5.4) |
-| **Resend** | Outbound transactional email (11-template family, §5.5) |
+| **Postal** | Outbound transactional email through Sentire's own sending service (11-template family, §5.5) |
 | **Cloudflare R2** | Object storage: 201 documents, training certificates, employee photos, logos, kiosk selfies (presigned PUT/GET) |
 | **Postgres (Sliplane)** | System of record; enforces tenant isolation via RLS — but see the runtime-role caveat in `docs/MIGRATION_SLIPLANE.md` §env |
 
@@ -134,7 +134,7 @@ single-use token.
 | **Tenant isolation** | Postgres **RLS** (`ENABLE`+`FORCE`, `tenant_isolation` policy on `tenantId = current_setting('app.current_tenant_id')`). All tenant reads/writes run through `withTenant(tenantId, tx ⇒ …)` which sets the GUC transaction-locally. Admin/system paths use `prismaAdmin` (BYPASSRLS) deliberately and sparingly. |
 | **Money correctness** | All amounts are **BigInt centavos**; single HALF-UP rounding primitive; `split()` preserves every centavo; conversion only at system boundaries. |
 | **Field-level encryption** | AES-256-GCM at the Prisma layer for sensitive fields (e.g. bank account numbers) with HMAC companions for lookups; `ENCRYPTION_KEY` (32-byte base64) required. |
-| **Secrets & preflight** | Boot-time env check + `/api/health`: critical (DATABASE_URL, ENCRYPTION_KEY) vs. warnings (RESEND_API_KEY, email-asset base). Misconfig surfaces at boot, not as runtime 500s. |
+| **Secrets & preflight** | Boot-time env check + `/api/health`: critical (DATABASE_URL, ENCRYPTION_KEY) vs. warnings (POSTAL_API_KEY, email-asset base). Misconfig surfaces at boot, not as runtime 500s. |
 | **File security** | Confidential HR files never public: presigned PUT for upload, presigned GET (or 302) for download; storage keys namespaced `tenants/{tenantId}/…` and validated on write. |
 | **AuthN** | NextAuth v5 JWT (httpOnly); credentials + Google + Microsoft Entra ID; separate ESS token sessions (hashed tokens, revocable); kiosk PINs bcrypt-hashed. |
 | **Self-protection** | Users cannot edit their own employee record (`isSelf` guard). |
@@ -157,7 +157,7 @@ single-use token.
 | Jobs | **pg-boss** (Postgres-backed queue + cron), registered via instrumentation |
 | Auth | NextAuth v5 (JWT) + bespoke ESS token sessions |
 | Storage | **Cloudflare R2** (S3-compatible; zero-egress) via AWS SDK presigned URLs |
-| Email | **Resend**; hand-built HTML template family in `src/lib/emails/` |
+| Email | **Postal** (`src/lib/emails/transport.ts`); hand-built HTML template family in `src/lib/emails/` |
 | UI | React + Tailwind + shadcn-style components; TanStack Table; RHF + Zod |
 | Validation | **Zod** schemas per API route (blank→null preprocessors for optional fields) |
 | Hosting | **Sliplane** app runtime (Railpack native build; jobs run in-process) |
@@ -185,7 +185,7 @@ flowchart LR
     R2[(Cloudflare R2<br/>tenants/tenantId/...)]
   end
 
-  RES[Resend email]
+  RES[Postal email]
 
   HR & ESS & CP & K --> API
   HR & CP --> RSC
@@ -279,7 +279,7 @@ kiosk selfies.
 | `DATABASE_URL` / `DIRECT_DATABASE_URL` | critical | Postgres (pooled / direct) |
 | `ENCRYPTION_KEY` | critical | AES-256-GCM field encryption (32-byte base64) |
 | `NEXT_PUBLIC_APP_URL` | critical-ish | Absolute links (emails, activation), email assets |
-| `RESEND_API_KEY` | warning | Outbound email |
+| `POSTAL_API_KEY` | warning | Outbound email (Postal credential) |
 | `R2_ACCOUNT_ID/ACCESS_KEY_ID/SECRET_ACCESS_KEY/BUCKET` | warning | File storage |
 | `R2_PUBLIC_URL` | optional | Public asset domain (else presigned GETs) |
 | `EMAIL_ASSET_BASE_URL` | optional | CDN override for email images |
@@ -303,8 +303,8 @@ Preflight: `logEnvCheck()` at boot + `/api/health` report problems/warnings.
    serving.
 5. **pg-boss in-process** — no extra infrastructure; queue durability rides on
    Postgres; acceptable at current scale (single Render service).
-6. **Best-effort email** — a billing action or invite must never 500 because Resend is
-   down; failures log and surface for resend.
+6. **Best-effort email** — a billing action or invite must never 500 because the mail
+   service is down; failures log and surface so the email can be sent again.
 7. **Idempotent hand-written migrations** — safe to re-run; validated against a real
    Postgres before merge because `_prisma_migrations` history can drift from reality.
 8. **One wizard for Add/Edit employee** — a single source of truth for the 201 form;
